@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0f;
+  --bg2: #131316;
+  --bg3: #1a1a1f;
+  --bg4: #222228;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f0f2;
+  --text2: #888892;
+  --text3: #55555f;
+  --accent: #7c6af7;
+  --accent2: #a89cf7;
+  --sleep: #1a2235;
+  --sleep-t: #4a7ab5;
+  --wake: #1a2b1e;
+  --wake-t: #4db36a;
+  --commute: #2b2210;
+  --commute-t: #c49a3c;
+  --work: #1e1a35;
+  --work-t: #8b7cf7;
+  --lunch: #1a2b25;
+  --lunch-t: #3db88a;
+  --gym: #2b1a1a;
+  --gym-t: #d46a6a;
+  --run: #2b2215;
+  --run-t: #d4943a;
+  --guitar: #2b1a25;
+  --guitar-t: #c46aaa;
+  --spanish: #1a2520;
+  --spanish-t: #4aaa7a;
+  --prod: #1d1a35;
+  --prod-t: #9a7cf7;
+  --reading: #2b2218;
+  --reading-t: #c4a03a;
+  --social: #1e1e22;
+  --social-t: #8888a0;
+  --free-border: rgba(255,255,255,0.08);
+  --radius: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;overflow-x:hidden}
+body{display:flex;flex-direction:column;min-height:100vh}
+
+/* Header */
+.header{padding:20px 24px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.logo{font-size:13px;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--text3);font-family:'DM Mono',monospace}
+.week-nav{display:flex;align-items:center;gap:10px}
+.week-nav button{width:28px;height:28px;border-radius:50%;border:0.5px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.week-nav button:hover{background:var(--bg4);color:var(--text);border-color:rgba(255,255,255,0.2)}
+.week-label{font-size:13px;color:var(--text2);font-family:'DM Mono',monospace;letter-spacing:0.05em;min-width:150px;text-align:center}
+.header-actions{display:flex;gap:8px}
+.hbtn{font-size:11px;padding:5px 12px;border-radius:20px;border:0.5px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:'Syne',sans-serif;transition:all 0.15s;letter-spacing:0.03em}
+.hbtn:hover{background:var(--bg4);color:var(--text)}
+.hbtn.primary{background:rgba(124,106,247,0.15);border-color:rgba(124,106,247,0.4);color:var(--accent2)}
+.hbtn.primary:hover{background:rgba(124,106,247,0.25)}
+
+/* Legend */
+.legend{padding:10px 24px;display:flex;flex-wrap:wrap;gap:10px}
+.leg{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:0.03em}
+.leg-dot{width:6px;height:6px;border-radius:2px}
+
+/* Toggle row */
+.toggle-section{padding:8px 24px 0;display:grid;grid-template-columns:52px repeat(7,1fr);gap:4px}
+.tc{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tb{font-size:9px;border-radius:20px;padding:3px 7px;border:0.5px solid var(--border);background:var(--bg3);color:var(--text3);cursor:pointer;white-space:nowrap;font-family:'DM Mono',monospace;transition:all 0.15s}
+.tb:hover{border-color:var(--border2);color:var(--text2)}
+.tb.office{background:rgba(124,106,247,0.12);border-color:rgba(124,106,247,0.3);color:var(--accent2)}
+.tb.home{background:rgba(77,179,106,0.1);border-color:rgba(77,179,106,0.3);color:#4db36a}
+.ob{font-size:8px;padding:2px 6px;border-radius:10px;border:0.5px solid rgba(212,106,106,0.3);background:rgba(212,106,106,0.08);color:#d46a6a;cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.15s}
+.ob:hover{background:rgba(212,106,106,0.15)}
+
+/* Day headers */
+.day-headers{padding:8px 24px 4px;display:grid;grid-template-columns:52px repeat(7,1fr);gap:4px}
+.dh{text-align:center;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);font-family:'DM Mono',monospace;padding:4px 2px}
+.dh.today{color:var(--accent2)}
+
+/* Calendar */
+.cal-wrap{flex:1;padding:0 24px 24px;display:grid;grid-template-columns:52px repeat(7,1fr);gap:4px}
+.tcol{position:relative}
+.tlbl{position:absolute;right:6px;font-size:9px;color:var(--text3);transform:translateY(-50%);font-family:'DM Mono',monospace;white-space:nowrap}
+.dcol{position:relative;border-radius:var(--radius);background:var(--bg2);border:0.5px solid var(--border)}
+.hline{position:absolute;left:0;right:0;height:0.5px;background:var(--border);pointer-events:none}
+
+/* Blocks */
+.blk{position:absolute;left:2px;right:2px;border-radius:6px;font-size:9px;font-weight:500;padding:3px 5px;line-height:1.3;cursor:pointer;display:flex;flex-direction:column;justify-content:center;transition:all 0.12s;overflow:hidden;font-family:'DM Mono',monospace}
+.blk:hover{filter:brightness(1.15);z-index:10}
+.blk .dx{display:none;position:absolute;top:2px;right:4px;font-size:10px;opacity:0.5;line-height:1}
+.blk:hover .dx{display:block}
+.blk.sleep{background:var(--sleep);color:var(--sleep-t);border:0.5px solid rgba(74,122,181,0.2)}
+.blk.wake{background:var(--wake);color:var(--wake-t);border:0.5px solid rgba(77,179,106,0.2)}
+.blk.commute{background:var(--commute);color:var(--commute-t);border:0.5px solid rgba(196,154,60,0.2)}
+.blk.work{background:var(--work);color:var(--work-t);border:0.5px solid rgba(139,124,247,0.2)}
+.blk.lunch{background:var(--lunch);color:var(--lunch-t);border:0.5px solid rgba(61,184,138,0.2)}
+.blk.gym{background:var(--gym);color:var(--gym-t);border:0.5px solid rgba(212,106,106,0.2)}
+.blk.run{background:var(--run);color:var(--run-t);border:0.5px solid rgba(212,148,58,0.2)}
+.blk.guitar{background:var(--guitar);color:var(--guitar-t);border:0.5px solid rgba(196,106,170,0.2)}
+.blk.spanish{background:var(--spanish);color:var(--spanish-t);border:0.5px solid rgba(74,170,122,0.2)}
+.blk.productivity{background:var(--prod);color:var(--prod-t);border:0.5px solid rgba(154,124,247,0.3)}
+.blk.reading{background:var(--reading);color:var(--reading-t);border:0.5px solid rgba(196,160,58,0.2)}
+.blk.social{background:var(--social);color:var(--social-t);border:0.5px solid rgba(136,136,160,0.2)}
+.blk.overtime{background:#2b1010;color:#e07070;border:0.5px solid rgba(212,80,80,0.3)}
+.blk.free{background:transparent;border:0.5px dashed rgba(255,255,255,0.06);color:var(--text3);font-size:8px}
+.blk .btime{font-size:7.5px;opacity:0.55;margin-top:1px;letter-spacing:0.02em}
+
+/* Add strip */
+.add-strip{position:absolute;left:2px;right:2px;height:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity 0.15s;z-index:10}
+.add-strip:hover{opacity:1}
+.add-icon{font-size:9px;color:var(--text3);background:var(--bg4);border:0.5px solid var(--border2);border-radius:8px;padding:0 5px;line-height:14px;font-family:'DM Mono',monospace}
+
+/* Modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg2);border-radius:14px;border:0.5px solid var(--border2);padding:20px;width:260px;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+.modal h3{font-size:14px;font-weight:600;margin-bottom:14px;color:var(--text);letter-spacing:0.03em}
+.modal label{font-size:10px;color:var(--text3);display:block;margin-bottom:3px;margin-top:10px;font-family:'DM Mono',monospace;letter-spacing:0.05em;text-transform:uppercase}
+.modal input,.modal select{width:100%;padding:7px 10px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px;font-family:'DM Mono',monospace;outline:none}
+.modal input:focus,.modal select:focus{border-color:rgba(124,106,247,0.5)}
+.modal select option{background:var(--bg3)}
+.mbtns{display:flex;gap:6px;justify-content:flex-end;margin-top:16px}
+.mbtns button{font-size:11px;padding:6px 14px;border-radius:20px;border:0.5px solid var(--border2);cursor:pointer;background:var(--bg3);color:var(--text2);font-family:'Syne',sans-serif;transition:all 0.15s}
+.mbtns button:hover{background:var(--bg4);color:var(--text)}
+.mbtns .pri{background:rgba(124,106,247,0.2);border-color:rgba(124,106,247,0.4);color:var(--accent2)}
+.mbtns .pri:hover{background:rgba(124,106,247,0.3)}
+.mbtns .del{background:rgba(212,80,80,0.1);border-color:rgba(212,80,80,0.3);color:#d46a6a}
+.mbtns .del:hover{background:rgba(212,80,80,0.2)}
+
+/* Settings */
+.settings-panel{display:none;margin:0 24px 10px;background:var(--bg2);border:0.5px solid var(--border2);border-radius:12px;padding:16px}
+.settings-panel.open{display:block}
+.settings-panel h3{font-size:12px;font-weight:600;margin-bottom:10px;color:var(--text2);letter-spacing:0.08em;text-transform:uppercase;font-family:'DM Mono',monospace}
+.settings-panel label{font-size:10px;color:var(--text3);display:block;margin-bottom:3px;margin-top:8px;font-family:'DM Mono',monospace;letter-spacing:0.05em;text-transform:uppercase}
+.settings-panel input{width:100%;padding:7px 10px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg3);color:var(--text);font-size:11px;font-family:'DM Mono',monospace;outline:none}
+.settings-panel input:focus{border-color:rgba(124,106,247,0.5)}
+.sbtns{display:flex;gap:6px;margin-top:12px}
+.sbtns button{font-size:11px;padding:5px 12px;border-radius:20px;border:0.5px solid var(--border2);cursor:pointer;background:var(--bg3);color:var(--text2);font-family:'Syne',sans-serif;transition:all 0.15s}
+.sbtns button:hover{color:var(--text);background:var(--bg4)}
+.sbtns .pri{background:rgba(124,106,247,0.15);border-color:rgba(124,106,247,0.4);color:var(--accent2)}
+.smsg{font-size:11px;margin-top:8px;padding:6px 10px;border-radius:var(--radius);display:none;font-family:'DM Mono',monospace}
+.smsg.ok{display:block;background:rgba(77,179,106,0.1);color:#4db36a;border:0.5px solid rgba(77,179,106,0.2)}
+.smsg.err{display:block;background:rgba(212,80,80,0.1);color:#e07070;border:0.5px solid rgba(212,80,80,0.2)}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--bg3);border:0.5px solid var(--border2);border-radius:20px;padding:8px 18px;font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;transition:transform 0.3s ease;z-index:300;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{color:#4db36a;border-color:rgba(77,179,106,0.3)}
+.toast.error{color:#e07070;border-color:rgba(212,80,80,0.3)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Weekly Planner</div>
+  <div class="week-nav">
+    <button onclick="changeWeek(-1)">←</button>
+    <span class="week-label" id="wlbl"></span>
+    <button onclick="changeWeek(1)">→</button>
+  </div>
+  <div class="header-actions">
+    <button class="hbtn" onclick="resetWeek()">Reset</button>
+    <button class="hbtn" onclick="toggleSettings()">⚙ Notion</button>
+    <button class="hbtn primary" onclick="syncToNotion()">↑ Sync</button>
+  </div>
+</div>
+
+<div class="settings-panel" id="sp">
+  <h3>Notion</h3>
+  <label>Token</label>
+  <input id="nkey" type="password" placeholder="ntn_..." autocomplete="off"/>
+  <label>Database ID</label>
+  <input id="ndb" type="text" placeholder="357f661c..." autocomplete="off"/>
+  <div class="sbtns">
+    <button class="pri" onclick="saveSettings()">Save</button>
+    <button onclick="toggleSettings()">Close</button>
+  </div>
+  <div class="smsg" id="smsg"></div>
+</div>
+
+<div class="legend">
+  <div class="leg"><div class="leg-dot" style="background:var(--sleep-t)"></div>Sleep</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--work-t)"></div>Work</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--commute-t)"></div>Commute</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--gym-t)"></div>Gym</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--run-t)"></div>Run</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--guitar-t)"></div>Guitar</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--spanish-t)"></div>Spanish</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--prod-t)"></div>Productivity</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--social-t)"></div>Social</div>
+</div>
+
+<div class="toggle-section" id="tr"></div>
+<div class="day-headers" id="dhr"></div>
+<div class="cal-wrap" id="cal"></div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3 id="mtitle">Edit block</h3>
+    <label>Label</label><input id="mlbl" type="text"/>
+    <label>Type</label>
+    <select id="mtype">
+      <option value="work">Work</option><option value="sleep">Sleep</option>
+      <option value="wake">Morning routine</option><option value="commute">Commute</option>
+      <option value="lunch">Lunch</option><option value="gym">Gym</option>
+      <option value="run">Run</option><option value="guitar">Guitar</option>
+      <option value="spanish">Spanish</option><option value="productivity">Productivity</option>
+      <option value="reading">Reading</option><option value="social">Social</option>
+      <option value="overtime">Overtime</option><option value="free">Free time</option>
+    </select>
+    <label>Start</label><input id="mstart" type="time"/>
+    <label>End</label><input id="mend" type="time"/>
+    <div class="mbtns">
+      <button class="del" id="mdel" onclick="deleteBlock()" style="display:none">Delete</button>
+      <button onclick="closeModal()">Cancel</button>
+      <button class="pri" onclick="saveBlock()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const SH=5,EH=24,TH=EH-SH,HPX=56;
+let weekOffset=0,officeState=[true,false,true,false,true,false,false];
+let otState={},weekBlocks={},modalCtx=null;
+
+function wk(){return'w'+weekOffset}
+function uid(){return Math.random().toString(36).slice(2,8)}
+function fmtH(h){const hh=Math.floor(h)%24,mm=Math.round((h%1)*60);return`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`}
+function parseT(s){const[h,m]=s.split(':').map(Number);return h+m/60}
+function toTop(h){return((Math.max(h,SH)-SH)/TH)*100}
+function toHpct(s,e){return((Math.min(e,EH)-Math.max(s,SH))/TH)*100}
+
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast'+(type?' '+type:'');
+  setTimeout(()=>t.classList.add('show'),10);
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function getWeekDates(off){
+  const now=new Date(),day=now.getDay();
+  const mon=new Date(now);
+  mon.setDate(now.getDate()-(day===0?6:day-1)+off*7);
+  return DAYS.map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
+}
+
+function defaultBlocks(di){
+  const k=wk(),isOff=officeState[di],hasOT=otState[k]&&otState[k][di],b=[];
+  if(di>=5){
+    b.push({id:uid(),start:5,end:8,type:'sleep',label:'Sleep'});
+    b.push({id:uid(),start:8,end:8.5,type:'wake',label:'Wake up'});
+    b.push({id:uid(),start:8.5,end:11.5,type:'free',label:'Free'});
+    b.push({id:uid(),start:11.5,end:14.5,type:'productivity',label:'Productivity'});
+    b.push({id:uid(),start:14.5,end:14.75,type:'spanish',label:'Spanish'});
+    b.push({id:uid(),start:14.75,end:22.5,type:'free',label:'Free / social'});
+    b.push({id:uid(),start:22.5,end:24,type:'sleep',label:'Sleep'});
+    return b;
+  }
+  const isRun=di===0||di===3,bed=isOff?21.5:22.5,wake=isRun?6.5:(isOff?6:7);
+  b.push({id:uid(),start:5,end:wake,type:'sleep',label:'Sleep'});
+  if(isRun){
+    b.push({id:uid(),start:wake,end:wake+0.25,type:'wake',label:'Get ready'});
+    b.push({id:uid(),start:wake+0.25,end:wake+1.25,type:'run',label:'Run 🏃'});
+  } else {
+    b.push({id:uid(),start:wake,end:wake+0.5,type:'wake',label:'Morning routine'});
+  }
+  if(isOff){const cs=isRun?wake+1.25:wake+0.5;b.push({id:uid(),start:cs,end:8,type:'commute',label:'Commute · Spanish'})}
+  const wEnd=hasOT?17:16;
+  b.push({id:uid(),start:8,end:12,type:'work',label:'Work'});
+  b.push({id:uid(),start:12,end:13,type:'lunch',label:'Lunch'});
+  b.push({id:uid(),start:13,end:wEnd,type:'work',label:'Work'});
+  let cur=wEnd;
+  if(isOff){b.push({id:uid(),start:cur,end:cur+1,type:'commute',label:'Commute home'});cur+=1}
+  if([1,2,4].includes(di)){b.push({id:uid(),start:cur,end:cur+2,type:'gym',label:'Gym'});cur+=2}
+  const pe=Math.min(cur+3,bed-0.5);
+  if(cur<pe){b.push({id:uid(),start:cur,end:pe,type:'productivity',label:'Productivity'});cur=pe}
+  if(!isOff&&cur+0.25<=bed-0.5){b.push({id:uid(),start:cur,end:cur+0.25,type:'spanish',label:'Spanish'});cur+=0.25}
+  if(cur+0.25<=bed-0.5){b.push({id:uid(),start:cur,end:cur+0.25,type:'guitar',label:'Guitar'});cur+=0.25}
+  if(cur<bed-0.5)b.push({id:uid(),start:cur,end:bed-0.5,type:'free',label:'Free / social'});
+  b.push({id:uid(),start:bed-0.5,end:bed,type:'reading',label:'Reading'});
+  b.push({id:uid(),start:bed,end:24,type:'sleep',label:'Sleep'});
+  return b;
+}
+
+function getDayBlocks(di){
+  const k=wk();
+  if(!weekBlocks[k])weekBlocks[k]={};
+  if(!weekBlocks[k][di])weekBlocks[k][di]=defaultBlocks(di);
+  return weekBlocks[k][di];
+}
+function setDayBlocks(di,blocks){const k=wk();if(!weekBlocks[k])weekBlocks[k]={};weekBlocks[k][di]=blocks}
+function changeWeek(d){weekOffset+=d;render()}
+function resetWeek(){const k=wk();weekBlocks[k]={};otState[k]={};render();showToast('Week reset')}
+function toggleOffice(di){officeState[di]=!officeState[di];const k=wk();if(!weekBlocks[k])weekBlocks[k]={};delete weekBlocks[k][di];render()}
+function toggleOT(di){const k=wk();if(!otState[k])otState[k]={};otState[k][di]=!otState[k][di];if(!weekBlocks[k])weekBlocks[k]={};delete weekBlocks[k][di];render()}
+
+function render(){
+  const dates=getWeekDates(weekOffset),k=wk();
+  const fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  document.getElementById('wlbl').textContent=`${fmt(dates[0])} – ${fmt(dates[6])}`;
+
+  const tr=document.getElementById('tr');tr.innerHTML='<div></div>';
+  DAYS.forEach((d,i)=>{
+    const cell=document.createElement('div');cell.className='tc';
+    if(i<5){
+      const btn=document.createElement('button');
+      btn.className='tb '+(officeState[i]?'office':'home');
+      btn.textContent=officeState[i]?'⬡ office':'⌂ home';
+      btn.onclick=()=>toggleOffice(i);cell.appendChild(btn);
+      const ob=document.createElement('button');ob.className='ob';
+      ob.textContent=(otState[k]&&otState[k][i])?'- ot':'+ ot';
+      ob.onclick=()=>toggleOT(i);cell.appendChild(ob);
+    }
+    tr.appendChild(cell);
+  });
+
+  const dhr=document.getElementById('dhr');dhr.innerHTML='<div></div>';
+  dates.forEach((d,i)=>{
+    const el=document.createElement('div');
+    const today=d.toDateString()===new Date().toDateString();
+    el.className='dh'+(today?' today':'');
+    el.textContent=`${DAYS[i]} ${d.getDate()}`;
+    dhr.appendChild(el);
+  });
+
+  const cal=document.getElementById('cal');cal.innerHTML='';
+  const totalPx=TH*HPX;
+
+  const tc=document.createElement('div');tc.className='tcol';tc.style.cssText=`position:relative;height:${totalPx}px`;
+  for(let h=SH;h<=EH;h++){
+    const l=document.createElement('div');l.className='tlbl';
+    l.style.top=(((h-SH)/TH)*100)+'%';
+    l.textContent=h<24?`${String(h).padStart(2,'0')}:00`:'';
+    tc.appendChild(l);
+  }
+  cal.appendChild(tc);
+
+  DAYS.forEach((d,di)=>{
+    const col=document.createElement('div');col.className='dcol';col.style.height=totalPx+'px';
+    for(let h=SH;h<=EH;h++){
+      const line=document.createElement('div');line.className='hline';
+      line.style.top=(((h-SH)/TH)*100)+'%';col.appendChild(line);
+    }
+    const blocks=getDayBlocks(di),sorted=[...blocks].sort((a,b)=>a.start-b.start);
+    sorted.forEach((blk,bi)=>{
+      const s=Math.max(blk.start,SH),e=Math.min(blk.end,EH);
+      if(e<=s||e<=SH||s>=EH)return;
+      const top=toTop(s),h=toHpct(s,e);if(h<0.3)return;
+      const el=document.createElement('div');el.className=`blk ${blk.type}`;
+      el.style.top=top+'%';el.style.height=h+'%';el.style.minHeight='10px';
+      const x=document.createElement('span');x.className='dx';x.textContent='×';
+      x.onclick=ev=>{ev.stopPropagation();quickDel(di,blk.id)};el.appendChild(x);
+      if(h>1.5){const t=document.createElement('span');t.textContent=blk.label;el.appendChild(t)}
+      if(h>4){const t2=document.createElement('span');t2.className='btime';t2.textContent=fmtH(blk.start)+'–'+fmtH(blk.end);el.appendChild(t2)}
+      el.onclick=()=>openEdit(di,blk);col.appendChild(el);
+      if(bi<sorted.length-1){
+        const nxt=sorted[bi+1],gap=nxt.start-blk.end;
+        if(gap>0.15){
+          const strip=document.createElement('div');strip.className='add-strip';
+          strip.style.top=toTop(blk.end+(gap/2))+'%';
+          strip.innerHTML='<span class="add-icon">+ add</span>';
+          strip.onclick=()=>openAdd(di,blk.end,nxt.start);col.appendChild(strip);
+        }
+      }
+    });
+    const last=sorted.length?sorted[sorted.length-1].end:SH;
+    if(last<EH-0.25){
+      const strip=document.createElement('div');strip.className='add-strip';
+      strip.style.top=toTop(last+0.25)+'%';
+      strip.innerHTML='<span class="add-icon">+ add</span>';
+      strip.onclick=()=>openAdd(di,last,EH);col.appendChild(strip);
+    }
+    cal.appendChild(col);
+  });
+}
+
+function quickDel(di,id){setDayBlocks(di,getDayBlocks(di).filter(b=>b.id!==id));render();showToast('Block removed')}
+function openEdit(di,blk){
+  modalCtx={mode:'edit',di,id:blk.id};
+  document.getElementById('mtitle').textContent='Edit block';
+  document.getElementById('mlbl').value=blk.label;
+  document.getElementById('mtype').value=blk.type;
+  document.getElementById('mstart').value=fmtH(blk.start);
+  document.getElementById('mend').value=fmtH(blk.end);
+  document.getElementById('mdel').style.display='block';
+  document.getElementById('modal').classList.add('open');
+}
+function openAdd(di,s,e){
+  modalCtx={mode:'add',di};
+  document.getElementById('mtitle').textContent='Add · '+DAYS[di];
+  document.getElementById('mlbl').value='';
+  document.getElementById('mtype').value='social';
+  document.getElementById('mstart').value=fmtH(Math.max(s,SH));
+  document.getElementById('mend').value=fmtH(Math.min(e,EH));
+  document.getElementById('mdel').style.display='none';
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');modalCtx=null}
+function saveBlock(){
+  if(!modalCtx)return;
+  const label=document.getElementById('mlbl').value||'Block';
+  const type=document.getElementById('mtype').value;
+  const start=parseT(document.getElementById('mstart').value);
+  const end=parseT(document.getElementById('mend').value);
+  if(end<=start){showToast('End must be after start','error');return}
+  let blocks=getDayBlocks(modalCtx.di);
+  if(modalCtx.mode==='edit')blocks=blocks.map(b=>b.id===modalCtx.id?{...b,label,type,start,end}:b);
+  else{blocks=[...blocks,{id:uid(),start,end,type,label,userAdded:true}];blocks.sort((a,b)=>a.start-b.start)}
+  setDayBlocks(modalCtx.di,blocks);closeModal();render();showToast('Saved','success');
+}
+function deleteBlock(){if(!modalCtx)return;quickDel(modalCtx.di,modalCtx.id);closeModal()}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal()});
+
+function toggleSettings(){document.getElementById('sp').classList.toggle('open')}
+function saveSettings(){
+  const k=document.getElementById('nkey').value.trim();
+  const db=document.getElementById('ndb').value.trim();
+  if(k)localStorage.setItem('nk',k);
+  if(db)localStorage.setItem('nd',db);
+  const m=document.getElementById('smsg');m.className='smsg ok';m.textContent='Saved.';
+  setTimeout(()=>{m.className='smsg'},2000);
+}
+function loadSettings(){
+  const k=localStorage.getItem('nk'),db=localStorage.getItem('nd');
+  if(k)document.getElementById('nkey').value=k;
+  if(db)document.getElementById('ndb').value=db;
+}
+
+async function syncToNotion(){
+  const apiKey=localStorage.getItem('nk')||document.getElementById('nkey').value.trim();
+  const dbId=localStorage.getItem('nd')||document.getElementById('ndb').value.trim();
+  if(!apiKey||!dbId){toggleSettings();return}
+  const btn=document.querySelector('.hbtn.primary');
+  btn.textContent='Syncing...';btn.disabled=true;
+  const dates=getWeekDates(weekOffset);
+  let ok=0,fail=0;
+  for(let di=0;di<7;di++){
+    const blocks=getDayBlocks(di);
+    const date=dates[di].toISOString().split('T')[0];
+    for(const b of blocks){
+      try{
+        const res=await fetch('https://api.notion.com/v1/pages',{
+          method:'POST',
+          headers:{'Authorization':'Bearer '+apiKey,'Content-Type':'application/json','Notion-Version':'2022-06-28'},
+          body:JSON.stringify({
+            parent:{database_id:dbId},
+            properties:{
+              Name:{title:[{text:{content:`${DAYS[di]} – ${b.label}`}}]},
+              Date:{date:{start:date}},
+              Start:{rich_text:[{text:{content:fmtH(b.start)}}]},
+              End:{rich_text:[{text:{content:fmtH(b.end)}}]},
+              Type:{rich_text:[{text:{content:b.type}}]},
+              Day:{rich_text:[{text:{content:DAYS[di]}}]}
+            }
+          })
+        });
+        if(res.ok)ok++;else fail++;
+      }catch(e){fail++}
+    }
+  }
+  btn.textContent='↑ Sync';btn.disabled=false;
+  if(fail===0)showToast(`✓ ${ok} blocks synced to Notion`,'success');
+  else showToast(`${ok} synced · ${fail} failed — check Notion settings`,'error');
+}
+
+loadSettings();
+render();
+</script>
+</body>
+</html>
